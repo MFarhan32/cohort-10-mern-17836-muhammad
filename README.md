@@ -1,156 +1,92 @@
-# Notes App
+# Noted: notes that stay in sync
 
-A full-stack Notes Application developed as part of Cohort 10 MERN training. The application allows users to manage their personal notes through a simple and organized interface.
+A full-stack notes app. Write a note in one tab and it appears in every other tab and device you are signed in on, with no refresh.
 
-## Features
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![React](https://img.shields.io/badge/React-18-20232A?logo=react) ![Node.js](https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white) ![Express](https://img.shields.io/badge/Express-4-000000?logo=express) ![Socket.IO](https://img.shields.io/badge/Socket.IO-4-010101?logo=socketdotio) ![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white) ![Tests](https://img.shields.io/badge/tests-25-0d766e)
 
-- Create new notes
-- View existing notes
-- Update notes
-- Delete notes
-- User-specific notes
-- Search notes
-- Filter notes by tag
-- Filter notes by date range
-- Persistent data storage
-- REST API-based backend
-- Responsive web interface
+![Noted dashboard with coloured notes, search, dates and tags](docs/images/overview.webp)
 
-## Tech Stack
+## What it does
 
-### Frontend
-- React.js
-- JavaScript / TypeScript
-- HTML5
-- CSS
+- Rich text notes with Work, Personal and Ideas tags and six colours
+- Search, with filters by tag and date range
+- Live updates across tabs and devices
+- Import up to 100 notes at once, and export to JSON or Markdown
+- Accounts, so each person sees only their own notes
 
-### Backend
-- Node.js
-- Express.js
-- TypeScript
+## Engineering highlights
 
-### Database
-- MySQL
+- **Layered backend.** Routes, controllers, services and repositories are separate, so each layer can be tested alone.
+- **Live updates stay private.** A socket connects only with a valid JWT and joins a room for that one user.
+- **Input is checked, then cleaned.** Zod validates each request, and note HTML is sanitised before it is stored.
+- **Safe imports.** An import runs in one MySQL transaction and rolls back if any step fails.
+- **Protected accounts.** Passwords are hashed with bcrypt, and sign-in attempts are rate limited.
 
-### Other Tools
-- Git
-- GitHub
-- npm
-- REST APIs
-
-## Project Structure
-
-```text
-cohort-10-mern-17836-muhammad/
-│
-├── backend/
-│   ├── src/
-│   │   ├── repositories/
-│   │   └── ...
-│   ├── tests/
-│   └── ...
-│
-├── frontend/
-│   └── ...
-│
-├── README.md
-└── ...
+```mermaid
+flowchart LR
+    A[React app] -- REST + JWT --> B[Routes and Zod checks]
+    B --> C[Controller]
+    C --> D[Service]
+    D --> E[Repository]
+    E --> F[(MySQL)]
+    D -- note changed --> G[Socket.IO room for that user]
+    G --> A
 ```
 
-## Backend
+## Run it locally
 
-The backend provides the API and handles application logic, database operations, and note management.
-
-The notes repository supports operations such as retrieving notes for a specific user and applying filters including:
-
-- Search
-- Tags
-- Start date
-- End date
-
-## API
-
-The backend exposes REST API endpoints for managing notes and related application functionality.
-
-The API follows standard CRUD principles:
-
-- **Create** — Add a new note
-- **Read** — Retrieve notes
-- **Update** — Modify an existing note
-- **Delete** — Remove a note
-
-## Installation
-
-Clone the repository:
+You need Node.js and MySQL.
 
 ```bash
 git clone https://github.com/MFarhan32/cohort-10-mern-17836-muhammad.git
-```
-
-Navigate to the project directory:
-
-```bash
 cd cohort-10-mern-17836-muhammad
-```
+mysql -u root -p < database/schema.sql
 
-Install the required dependencies for the relevant application directories:
-
-```bash
+# Backend: http://localhost:5000
+cd backend
 npm install
-```
-
-## Environment Variables
-
-Create the required `.env` file according to the project's configuration.
-
-Database and application configuration should be provided through environment variables rather than hard-coded values.
-
-## Running the Project
-
-Start the development server using the project's configured npm scripts.
-
-For example:
-
-```bash
+cp .env.example .env     # set DB_PASSWORD and a long JWT_SECRET
 npm run dev
+
+# Frontend, in a second terminal: http://localhost:3000
+cd frontend
+npm install
+cp .env.example .env
+npm start
 ```
 
-If the frontend and backend use separate package directories, run the corresponding command from each directory.
+## API
 
-## Testing
+Every `/api/notes` route needs a signed-in user.
 
-The backend includes automated tests for important application functionality, including repository-level operations.
+| Method | Route | What it does |
+| --- | --- | --- |
+| POST | `/api/auth/register` | Create an account |
+| POST | `/api/auth/login` | Sign in |
+| GET | `/api/auth/me` | Current profile |
+| POST | `/api/auth/logout` | Sign out |
+| GET | `/api/notes` | List, search and filter notes |
+| POST | `/api/notes` | Create a note |
+| POST | `/api/notes/import` | Import several notes |
+| GET, PUT, DELETE | `/api/notes/:id` | Read, update or delete a note |
 
-Run the project's test command:
+## Tests
 
 ```bash
-npm test
+cd backend && npm test && npm run typecheck    # 17 tests
+cd frontend && npm test                        # 8 tests
 ```
 
-TypeScript type checking can be performed with:
+## Project structure
 
-```bash
-npm run typecheck
-```
-
-## Development
-
-This project was developed as part of the Cohort 10 MERN training assignment, with emphasis on:
-
-- Full-stack application development
-- REST API development
-- Database integration
-- TypeScript
-- Repository pattern
-- Testing
-- Git and GitHub workflow
-- Code review and pull requests
+| Path | What is in it |
+| --- | --- |
+| `backend/src` | API, business rules, database access and sockets |
+| `backend/tests` | Mocha, Chai and Sinon tests |
+| `frontend/src` | Pages, components and API clients |
+| `frontend/src/__tests__` | React Testing Library tests |
+| `database/schema.sql` | Tables and indexes |
 
 ## Author
 
-**Muhammad Farhan**
-
-BS Computer Science  
-COMSATS University Islamabad, Lahore Campus
-
-GitHub: [MFarhan32](https://github.com/MFarhan32)
+[Muhammad Farhan](https://github.com/MFarhan32), BS Computer Science, COMSATS University Islamabad, Lahore Campus. Built as my project in the 10PShine Cohort 10 MERN training, with changes reviewed through pull requests.
